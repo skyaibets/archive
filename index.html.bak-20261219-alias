@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SKYNET Bets · архив</title>
+<meta name="description" content="Открытый архив всех решений SKYNET Bets: ставки и пропуски, записанные до конца матча.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f5f8;--panel:#fff;--panel2:#eef0f5;--ink:#141824;--muted:#5d6577;--line:#dde1ea;--accent:#2f6df6;--ok:#16a06a;--okbg:#e3f6ee;--bad:#d64545;--badbg:#fbe7e7;--warn:#b7791f;--warnbg:#fdf3e1;--shadow:0 1px 2px rgba(20,24,36,.06),0 8px 24px rgba(20,24,36,.05);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1118;--panel:#161b25;--panel2:#1d2330;--ink:#e8ebf2;--muted:#98a1b3;--line:#2a3140;--accent:#6b9bff;--ok:#3ccf8e;--okbg:#14301f;--bad:#ff7070;--badbg:#3a1a1c;--warn:#f0b04a;--warnbg:#3a2c12;--shadow:none;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Manrope,system-ui,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding-block:28px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:18px}
+h1{font-size:clamp(24px,5vw,34px);line-height:1.15;margin:0;font-weight:800;text-wrap:balance}
+h2{font-size:18px;margin:0 0 10px}
+h3{font-size:14px;margin:14px 0 6px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.lead{color:var(--muted);max-width:68ch;margin:6px 0 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:var(--shadow);min-width:0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:2px}
+.tile small{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.tile b{font:700 22px/1.2 'JetBrains Mono',monospace}
+button{font:600 14px Manrope,sans-serif;border:0;border-radius:9px;padding:8px 14px;background:var(--accent);color:#fff;cursor:pointer}
+button:disabled{opacity:.6;cursor:default}
+button.ghost{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.muted{color:var(--muted)}.warn{color:var(--warn)}
+.chart{width:100%;height:230px;display:block;touch-action:pan-y}
+.chartwrap{position:relative}
+.tip{position:absolute;pointer-events:none;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.35;box-shadow:0 6px 20px rgba(0,0,0,.18);white-space:nowrap;z-index:5}
+.tip b{font-size:15px}.tip .w{color:var(--ok)}.tip .l{color:var(--bad)}.tip small{color:var(--muted)}
+.toolbar{display:flex;gap:8px 16px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.filters,.perpage{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chip{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:6px 12px;font:600 13px Manrope;cursor:pointer}
+.chip.on{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.maps{display:grid;gap:12px}
+.map{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
+.maph{padding:12px 16px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;justify-content:space-between;border-bottom:1px solid var(--line)}
+.maph b{font-size:16px}
+.maph .meta{color:var(--muted);font-size:13px}
+.row{display:grid;grid-template-columns:120px minmax(0,1fr) auto;gap:6px 12px;padding:10px 16px;border-top:1px solid var(--line);align-items:start}
+.row:first-of-type{border-top:0}
+.row.bet{background:linear-gradient(90deg,var(--okbg),transparent 70%)}
+.row.hl{outline:2px solid var(--accent);outline-offset:-2px}
+.stage{font-weight:700;font-size:13px}
+.stage small{display:block;color:var(--muted);font-weight:400}
+.what{min-width:0}
+.what .main{font-weight:700}
+.what .sub{color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.side{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.pill{border-radius:999px;padding:2px 8px;font-weight:700;font-size:12px;white-space:nowrap}
+.pill.win{background:var(--okbg);color:var(--ok)}.pill.lose{background:var(--badbg);color:var(--bad)}.pill.wait{background:var(--panel2);color:var(--muted)}
+.links{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;margin-top:4px}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+.hash{font:12px 'JetBrains Mono',monospace;color:var(--muted);margin-top:2px}
+.check{grid-column:1/-1;background:var(--panel2);border-radius:10px;padding:10px 14px;font-size:14px;display:grid;gap:8px}
+.check[hidden]{display:none}
+.check .src{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.check .step{display:grid;gap:2px}
+.res{padding:10px 16px;border-top:1px dashed var(--line);font-size:13px;color:var(--muted)}
+.pager{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:center}
+.pager button{min-width:38px;padding:7px 10px}
+.pager button.cur{background:var(--ink);color:var(--panel)}
+.pager .gap{color:var(--muted);padding:0 4px}
+.count{color:var(--muted);font-size:13px;text-align:center}
+.faq details{border-top:1px solid var(--line);padding:4px 0}
+.faq details:first-of-type{border-top:0}
+.faq summary{cursor:pointer;font-weight:700;padding:8px 0;list-style:none;display:flex;gap:10px;align-items:flex-start}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::before{content:"+";font:700 18px/1.1 Manrope;color:var(--accent);width:14px;flex:none}
+.faq details[open] summary::before{content:"−"}
+.faq .body{padding:0 0 12px 24px;max-width:74ch;display:grid;gap:8px}
+.faq ol{margin:0;padding-left:20px;display:grid;gap:6px}
+code,pre{font-family:'JetBrains Mono',monospace;font-size:13px}
+pre{background:var(--panel2);border-radius:10px;padding:10px 12px;overflow-x:auto;margin:0}
+@media (max-width:560px){.row{grid-template-columns:1fr}.side{align-items:flex-start;flex-direction:row;flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>SKYNET Bets — открытый архив</h1>
+    <p class="lead">Здесь все решения бота по каждой карте из канала: и ставки, и пропуски. Каждое решение записывается в момент, когда оно принято, — до конца матча. После этого запись уже нельзя незаметно изменить или удалить, поэтому архиву можно верить: результаты не подгоняются, проигрыши не прячутся.</p>
+    <p class="lead">Архив ведётся с 17.11.2026, 21:00 МСК. Ставки №1 и №2 были сделаны раньше и добавлены вручную — они отмечены «добавлено вручную». Все последующие записи добавляются автоматически. Пропуски записываются начиная с запуска архива.</p>
+  </header>
+
+  <section class="tiles" id="tiles"></section>
+
+  <section class="card"><h2>Банк по ставкам</h2><div class="chartwrap"><svg class="chart" id="chart" role="img" aria-label="График банка"></svg><div class="tip" id="tip" hidden></div></div></section>
+
+  <section class="toolbar">
+    <div class="filters">
+      <button class="chip on" data-f="all">Все карты</button>
+      <button class="chip" data-f="bets">Только со ставками</button>
+    </div>
+    <div class="perpage"><span class="muted">На странице:</span>
+      <button class="chip" data-pp="10">10</button><button class="chip" data-pp="50">50</button><button class="chip" data-pp="100">100</button>
+    </div>
+  </section>
+  <section class="maps" id="maps"><p class="muted">Загружаю архив…</p></section>
+  <nav class="pager" id="pager" aria-label="Страницы"></nav>
+  <div class="count" id="count"></div>
+
+  <section class="card faq">
+    <h2>Как проверить самому</h2>
+    <details><summary>Время ставки — по Telegram</summary><div class="body">
+      <p>Нажмите «Пост со ставкой»: время публикации ставит сам Telegram, а если пост правили, он помечен «изменено». Наши посты о ставках не меняются и остаются такими, какие были в момент ставки.</p></div></details>
+    <details><summary>Запись существовала до конца матча — по Интернет-архиву</summary><div class="body">
+      <p>Нажмите «Снимок в Интернет-архиве». Интернет-архив (archive.org) — независимая некоммерческая библиотека интернета. Сразу после каждого решения он сохраняет его отдельной страницей и сам ставит дату и время снимка. Изменить или подменить снимок не можем ни мы, ни кто-либо ещё.</p></div></details>
+    <details><summary>Результат — по OpenDota</summary><div class="body">
+      <p>Под каждой картой есть ссылка «Проверить в OpenDota». OpenDota — открытая статистика всех матчей Dota 2: там видно, когда закончился матч и сколько в нём было убийств.</p></div></details>
+    <details><summary>Что делает кнопка «Проверить ставку»</summary><div class="body">
+      <p>Она сама делает то же, что вы сделали бы вручную, — прямо из вашего браузера, без нашего участия:</p>
+      <ol><li>спрашивает у Интернет-архива, когда был сделан снимок этой записи;</li>
+      <li>спрашивает у OpenDota, когда закончился матч и сколько было убийств;</li>
+      <li>сравнивает: снимок должен быть раньше конца матча, а результат ставки — совпадать с реальным счётом.</li></ol>
+      <p>Под ответом показано, откуда пришли данные, — любую ссылку можно открыть и посмотреть самому.</p></div></details>
+    <details><summary>Почему проигрыши нельзя спрятать</summary><div class="body">
+      <p>По каждой карте, о которой вышел пост в канале, в архиве записаны все три момента — после драфта, 10-я и 15-я минута: либо ставка, либо пропуск с причиной. У каждого из них свой снимок в Интернет-архиве. Если бы мы удалили неудачную ставку, на её месте в карте был бы пробел, а снимок всё равно остался бы в Интернет-архиве.</p></div></details>
+
+    <h3>Для специалистов</h3>
+    <details><summary>Как скачать архив и проверить цепочку записей</summary><div class="body">
+      <p>Все записи хранятся в одном файле <code>ledger.jsonl</code> — по строке на запись. В каждой записи есть её «отпечаток» (<code>hash</code>, SHA-256 от содержимого) и отпечаток предыдущей записи (<code>prev_hash</code>). Поэтому записи связаны в цепочку: если изменить в старой записи хоть одну цифру, её отпечаток станет другим и перестанет совпадать со ссылкой в следующей записи.</p>
+      <ol>
+        <li>Скачайте архив: <a href="https://github.com/skyaibets/archive/archive/refs/heads/main.zip">archive.zip</a> и распакуйте.</li>
+        <li>Откройте терминал в распакованной папке и выполните <code>python3 verify.py</code>. Скрипт короткий, его можно прочитать перед запуском. Он выведет по каждой записи, что в ней, какой отпечаток он сам посчитал и совпадает ли он с записанным.</li>
+        <li>Чтобы увидеть, как ловится подделка, выполните <code>python3 verify.py --demo</code>: скрипт изменит коэффициент в одной из записей (только в памяти, файл не трогает) и покажет, где цепочка порвётся.</li>
+      </ol>
+      <p>Исходники архива: <a href="https://github.com/skyaibets/archive" target="_blank" rel="noopener">github.com/skyaibets/archive</a>.</p></div></details>
+    <details><summary>Как проверить отметку времени в блокчейне Bitcoin</summary><div class="body">
+      <p>Кроме Интернет-архива, отпечаток каждой записи сразу отправляется в блокчейн Bitcoin через бесплатный сервис OpenTimestamps. В течение нескольких часов он попадает в блок, и после этого время записи можно доказать, даже если исчезнет и наш сайт, и Интернет-архив.</p>
+      <ol>
+        <li>Нажмите «Проверить ставку» (или «Проверить пропуск») у нужного решения. В самом низу ответа — номер блока Bitcoin и две ссылки на файлы этой записи: <code>.txt</code> и <code>.txt.ots</code>. Скачайте оба.</li>
+        <li>Откройте <a href="https://opentimestamps.org" target="_blank" rel="noopener">opentimestamps.org</a> и перетащите файл <code>.ots</code> в блок «Stamp &amp; Verify», затем — файл <code>.txt</code>.</li>
+        <li>Сайт покажет: «Bitcoin block N attests existence as of …» — это дата, раньше которой запись уже существовала. Номер блока совпадёт с тем, что написан в проверке на нашей странице. Если отметка ещё не попала в блок, сайт напишет, что она ожидает подтверждения, — подождите несколько часов.</li>
+      </ol>
+      <p>Если сайт пишет <b>«bitcoin verification failed: Failed to fetch»</b>, отметка тут ни при чём: opentimestamps.org проверяет блок через сервисы blockstream.info и mempool.space, а у части российских провайдеров они недоступны. Включите VPN или откройте сайт с другой сети (например, мобильного интернета) и повторите. Блок можно посмотреть и вручную на <a href="https://blockchair.com/bitcoin/blocks" target="_blank" rel="noopener">blockchair.com</a>: в файле <code>.ots</code> (кнопка «info» на opentimestamps.org) указан merkle root блока — он совпадёт с тем, что показывает обозреватель.</p>
+      <p>Код записи на странице (например, <code>cd0fbeb1</code>) — первые символы её отпечатка. Тот же код стоит в посте со ставкой в канале (🔐) и в начале отпечатка внутри файла <code>.txt</code>.</p></div></details>
+    <details><summary>Что такое подпись бота</summary><div class="body">
+      <p>Каждая запись подписана секретным ключом, который есть только у бота. Подпись можно проверить открытым ключом — он опубликован здесь и в файле <code>pubkey.txt</code>: <code id="pubkey">…</code></p>
+      <p>Подпись доказывает, что запись сделал именно бот этого канала, а не кто-то, выложивший похожий архив от нашего имени. Проверка подписей включается в <code>verify.py</code> после установки пакета <code>pip install pynacl</code>.</p></div></details>
+  </section>
+</div>
+<script>
+const STAGE={draft:"После драфта",min10:"10-я минута",min15:"15-я минута"};
+const $=s=>document.querySelector(s);
+const rub=x=>Math.round(x).toLocaleString("ru-RU")+" ₽";
+const signed=x=>(x>0?"+":x<0?"−":"")+rub(Math.abs(x));
+const msk=ts=>new Date((ts+3*3600)*1000).toISOString().slice(0,16).replace("T"," ").replace(/^(\d+)-(\d+)-(\d+)/,"$3.$2.$1");
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let R=[],cfg={},snaps={},stamps={},pub="",view={f:"all",pp:+(store.get("pp")||10),page:1},M={};
+
+async function load(){
+  const [l,c,k,s]=await Promise.all([fetch("ledger.jsonl",{cache:"no-store"}).then(r=>r.text()),
+    fetch("config.json").then(r=>r.json()).catch(()=>({})),fetch("pubkey.txt").then(r=>r.text()).catch(()=>""),
+    fetch("snapshots.json",{cache:"no-store"}).then(r=>r.json()).catch(()=>({}))]);
+  stamps=await fetch("stamps/status.json",{cache:"no-store"}).then(r=>r.json()).catch(()=>({}));
+  R=l.split("\n").filter(Boolean).map(x=>JSON.parse(x));cfg=c;pub=k.trim();snaps=s;
+  $("#pubkey").textContent=pub;index();render();if(location.hash)focusHash();
+}
+
+function index(){
+  const maps={},order=[],bySeq={};R.forEach(r=>bySeq[r.seq]=r);
+  const posts={},postSeq={},rechecks={},results={};
+  for(const r of R){
+    if(r.type==="MAP"){maps[r.map]={m:r,dec:[],settle:null,post:null};order.push(r.map)}
+    if(r.type==="POST"){posts[r.of_seq]=r.post_id;postSeq[r.of_seq]=r.seq;const o=bySeq[r.of_seq];if(o&&o.type==="MAP"&&maps[o.map]){maps[o.map].post=r.post_id;maps[o.map].postSeq=r.seq}}
+    if(r.type==="RECHECK")rechecks[r.bet_no]=r;
+    if(r.type==="DECISION"&&maps[r.map])maps[r.map].dec.push(r);
+    if(r.type==="SETTLE"&&maps[r.map]){maps[r.map].settle=r;r.bets.forEach(b=>results[b.bet_no]=b)}
+  }
+  M={maps,order:order.reverse(),posts,postSeq,rechecks,results};
+}
+
+function tiles(){
+  const bets=R.filter(r=>r.type==="DECISION"&&r.action==="BET"),done=bets.filter(b=>M.results[b.bet_no]);
+  const profit=done.reduce((s,b)=>s+M.results[b.bet_no].profit,0),staked=done.reduce((s,b)=>s+b.stake,0);
+  const won=done.filter(b=>M.results[b.bet_no].profit>0).length;
+  const bank=done.length?M.results[done[done.length-1].bet_no].bank_after:100000;
+  const skips=R.filter(r=>r.type==="DECISION"&&r.action==="SKIP").length;
+  $("#tiles").innerHTML=[["Банк",rub(bank)],["Ставок",bets.length],["Зашло",done.length?`${won} из ${done.length}`:"—"],
+    ["ROI",staked?(profit/staked*100).toFixed(1)+"%":"—"],["Карт",M.order.length],["Пропусков",skips]]
+    .map(([k,v])=>`<div class="tile"><small>${k}</small><b>${v}</b></div>`).join("");
+  drawChart(done.map(b=>({v:M.results[b.bet_no].bank_after,ts:b.ts,no:b.bet_no})));
+}
+
+const ch=()=>cfg.channel;
+const tg=(id,label)=>ch()&&id?`<a href="https://t.me/${ch()}/${id}" target="_blank" rel="noopener">${label}</a>`:"";
+function snapTime(x){const t=x.at;return Date.UTC(+t.slice(0,4),+t.slice(4,6)-1,+t.slice(6,8),+t.slice(8,10),+t.slice(10,12),+t.slice(12,14))/1000}
+function snapLink(d){const x=snaps[d.seq];
+  if(!x)return `<span class="muted">Снимок в Интернет-архиве появится через пару минут</span>`;
+  return `<a href="${x.url}" target="_blank" rel="noopener">Снимок в Интернет-архиве · ${msk(snapTime(x))} МСК</a>${d.backfilled?` <span class="muted">(сделан при добавлении вручную, после матча)</span>`:""}`}
+
+function rowHtml(d,settle){
+  const book=d.book?`БК ${d.book.line} (больше ${d.book.over} / меньше ${d.book.under})`:d.backfilled?"линия БК не записана (до запуска архива)":"у БК не было линии";
+  let main,cls="",extra="",pill="";
+  if(d.action==="BET"){
+    cls="bet";const r=M.results[d.bet_no],rc=M.rechecks[d.bet_no];
+    main=`🎯 Ставка №${d.bet_no}: ${d.side==="over"?"больше":"меньше"} ${d.line} · кэф ${d.odds} · ${rub(d.stake)}`;
+    extra=`${tg(M.posts[d.seq],"Пост со ставкой")}${d.screen_sha256?`<a href="screens/${d.screen_sha256}.jpg" target="_blank">Скриншот линии</a>`:""}${rc?`<span>${rc.line!=null?`через ${rc.waited_s} с: линия ${rc.line}, кэф ${rc.odds}`:`через ${rc.waited_s} с линия не обновилась`}</span>`:""}`;
+    pill=r?`<span class="pill ${r.profit>0?"win":r.profit<0?"lose":"wait"}">${r.profit>0?"зашла":r.profit<0?"не зашла":"возврат"} ${signed(r.profit)}</span>`:`<span class="pill wait">ждёт итога</span>`;
+  }else main=`⏸ Пропуск`;
+  return `<div class="row ${cls}" id="${d.action==="BET"?"bet-"+d.bet_no:"r"+d.seq}">
+    <div class="stage">${d.action==="BET"?`<span id="r${d.seq}"></span>`:""}${STAGE[d.stage]||d.stage}<small>${msk(d.ts)} МСК</small></div>
+    <div class="what"><div class="main">${main}</div><div class="sub">${book}${d.model_total!=null?` · модель ждёт ~${Math.round(d.model_total)}`:" · прогноза на этот момент не было"}${d.reason?" — "+d.reason:""}${d.recorded_late?` · <i>записано позже, ${msk(d.ts)} МСК: в момент решения запись не была сделана</i>`:""}</div>
+      <div class="links">${extra}${snapLink(d)}</div>
+      <div class="hash">Код записи: ${d.hash.slice(0,8)}</div></div>
+    <div class="side">${pill}<button class="ghost" data-check="${d.seq}">${d.action==="BET"?"Проверить ставку":"Проверить пропуск"}</button></div>
+    <div class="check" id="check-${d.seq}" hidden></div></div>`;
+}
+
+function filtered(){return M.order.filter(k=>view.f==="all"||M.maps[k].dec.some(d=>d.action==="BET"))}
+
+function render(){
+  tiles();
+  const list=filtered(),pages=Math.max(1,Math.ceil(list.length/view.pp));
+  view.page=Math.min(Math.max(1,view.page),pages);
+  const part=list.slice((view.page-1)*view.pp,view.page*view.pp);
+  $("#maps").innerHTML=part.map(k=>{
+    const {m,dec,settle,post,postSeq}=M.maps[k];
+    const rows=dec.map(d=>rowHtml(d,settle)).join("")||`<div class="row"><div class="what muted" style="grid-column:1/-1">Решений пока нет — первое появится после драфта</div></div>`;
+    const res=settle&&settle.total_kills==null?`Итог карты недоступен: ${settle.note||"Valve не опубликовала данные матча"}`:settle?`Итог карты: <b>${settle.total_kills}</b> убийств${settle.opendota_match_id?` · <a href="https://www.opendota.com/matches/${settle.opendota_match_id}" target="_blank" rel="noopener">Проверить в OpenDota</a>`:""}`:"Карта ещё не рассчитана";
+    return `<article class="map"><div class="maph"><b>${m.radiant} — ${m.dire}${m.game_no?" · карта "+m.game_no:""}</b>
+      <span class="meta">${m.league} · ${msk(m.ts)} МСК${post?" · "+tg(post,"Пост о карте"):""}${m.backfilled?" · добавлено вручную":""}</span></div>${rows}<div class="res">${res}</div></article>`}).join("")||`<p class="muted">Записей пока нет.</p>`;
+  pager(pages);
+  $("#count").textContent=list.length?`Карты ${(view.page-1)*view.pp+1}–${Math.min(view.page*view.pp,list.length)} из ${list.length}`:"";
+  document.querySelectorAll("[data-pp]").forEach(b=>b.classList.toggle("on",+b.dataset.pp===view.pp));
+}
+
+function pager(pages){
+  if(pages<2){$("#pager").innerHTML="";return}
+  const p=view.page,nums=new Set([1,2,pages-1,pages,p-1,p,p+1].filter(n=>n>=1&&n<=pages));
+  const sorted=[...nums].sort((a,b)=>a-b);let html=`<button class="ghost" data-page="${p-1}" ${p===1?"disabled":""} aria-label="Назад">‹</button>`,last=0;
+  for(const n of sorted){if(n-last>1)html+=`<span class="gap">…</span>`;html+=`<button class="${n===p?"cur":"ghost"}" data-page="${n}">${n}</button>`;last=n}
+  html+=`<button class="ghost" data-page="${p+1}" ${p===pages?"disabled":""} aria-label="Вперёд">›</button>`;
+  $("#pager").innerHTML=html;
+}
+
+async function check(seq){
+  const d=R.find(r=>r.seq===seq),box=$("#check-"+seq);box.hidden=false;
+  const map=M.maps[d.map]||{},settle=map.settle;
+  const pageUrl=`${cfg.page||location.href.split("#")[0].split("?")[0]}d/${seq}.html`;
+  box.innerHTML=`<div class="muted">Спрашиваю Интернет-архив${settle&&settle.opendota_match_id?" и OpenDota":""}…</div>`;
+  const out=[];let snapAt=null,endAt=null,total=null;
+  const waUrl=`https://archive.org/wayback/available?url=${encodeURIComponent(pageUrl)}&timestamp=19700101`;
+  try{const j=await fetch(waUrl).then(r=>r.json()),c=j.archived_snapshots&&j.archived_snapshots.closest;
+    if(c&&c.available){snapAt=snapTime({at:c.timestamp});
+      out.push(`<div class="step">📸 <b>Интернет-архив:</b> снимок этой записи сделан ${msk(snapAt)} МСК. <a href="${c.url.replace("http://","https://")}" target="_blank" rel="noopener">Открыть снимок</a><span class="src">Запрос: ${waUrl}</span></div>`)}
+    else out.push(`<div class="step warn">📸 Интернет-архив пока не нашёл снимок этой записи — он появляется через несколько минут после решения.<span class="src">Запрос: ${waUrl}</span></div>`)}
+  catch(e){out.push(`<div class="step warn">Интернет-архив сейчас не ответил, попробуйте чуть позже.</div>`)}
+  if(settle&&settle.opendota_match_id){
+    const odUrl=`https://api.opendota.com/api/matches/${settle.opendota_match_id}`;
+    try{const j=await fetch(odUrl).then(r=>r.json());
+      if(j.start_time){endAt=j.start_time+(j.pre_game_duration||90)+j.duration;total=(j.radiant_score||0)+(j.dire_score||0);
+        const mm=Math.floor(j.duration/60),ss=String(j.duration%60).padStart(2,"0");
+        out.push(`<div class="step">🎮 <b>OpenDota:</b> драфт начался ${msk(j.start_time)} МСК, игра длилась ${mm}:${ss}, убийств на карте — ${total}. Значит, матч закончился не раньше ${msk(endAt)} МСК (точное время конца Valve не публикует). <a href="https://www.opendota.com/matches/${settle.opendota_match_id}" target="_blank" rel="noopener">Открыть матч</a><span class="src">Запрос: ${odUrl}</span></div>`)}}
+    catch(e){out.push(`<div class="step warn">OpenDota сейчас не ответил, попробуйте чуть позже.</div>`)}
+  }else out.push(`<div class="step muted">🎮 Матч ещё не закончился или ещё не появился в OpenDota.</div>`);
+  if(snapAt&&endAt){
+    out.push(d.backfilled?`<div class="step warn"><b>Снимок сделан после матча</b> — эта ставка была до запуска архива и добавлена вручную, о чём сказано вверху страницы.</div>`
+      :snapAt<endAt?`<div class="step ok"><b>✅ Снимок сделан в ${msk(snapAt).slice(11)}, а матч не мог закончиться раньше ${msk(endAt).slice(11)}</b> — исход тогда ещё не был известен.</div>`
+      :snapAt-d.ts>30*60?`<div class="step warn"><b>Снимок в Интернет-архиве сделан с опозданием — ${msk(snapAt)} МСК, уже после матча.</b> Запись опубликована в ${msk(d.ts).slice(11)}, но в это время Интернет-архив был недоступен с нашего сервера, и снимок сохранился, когда связь вернулась. Поэтому этот снимок время решения не доказывает.${M.posts[d.seq]?` Время ставки подтверждает <b>пост в канале</b>: дату публикации ставит Telegram, а правки он помечает словом «изменено».`:""} Независимо от нас запись подтверждает и <b>отметка в Bitcoin</b> (ниже): она доказывает, что запись в этом виде существовала на момент блока.</div>`
+      :`<div class="step muted">Снимок сделан в ${msk(snapAt).slice(11)}. Игра была короткой, и по открытым данным Valve нельзя точно сказать, закончилась ли она к этому моменту, — сверьте время поста в канале с ходом матча.</div>`)}
+  if(d.action==="BET"&&total!==null){const won=d.side==="over"?total>d.line:total<d.line,push=total===d.line,r=M.results[d.bet_no];
+    const said=r?(r.profit>0?"зашла":r.profit<0?"не зашла":"возврат"):"ещё не рассчитана";const real=push?"возврат":won?"зашла":"не зашла";
+    out.push(`<div class="step ${!r||said===real?"ok":"bad"}"><b>${!r||said===real?"✅":"❌"} ${total} убийств при линии ${d.line}: ставка на ${d.side==="over"?"больше":"меньше"} ${real}.</b> В архиве: ${said}.</div>`)}
+  const st=stamps[seq],file=`stamps/${String(seq).padStart(6,"0")}.txt`;
+  out.push(`<div class="step src">₿ Bitcoin: ${st&&st.block?`отметка подтверждена в блоке <a href="https://blockchair.com/bitcoin/block/${st.block}" target="_blank" rel="noopener">${st.block}</a>`:`отметка ждёт попадания в блок (до нескольких часов)`}. Файлы этой записи для opentimestamps.org: <a href="${file}?v=${st?st.checked:Date.now()}" download="${file.slice(7)}">${file.slice(7)}</a> и <a href="${file}.ots?v=${st?st.checked:Date.now()}" download="${file.slice(7)}.ots">${file.slice(7)}.ots</a></div>`);
+  box.innerHTML=out.join("");
+}
+
+function drawChart(items){
+  /* items: [{v: банк после ставки, ts: время ставки, no: номер}] — по горизонтали ставки по порядку с датами, по вертикали банк */
+  const svg=$("#chart"),W=svg.clientWidth||900,H=230,L=70,Rp=16,T=14,B=34;
+  if(!items.length){svg.setAttribute("viewBox",`0 0 ${W} ${H}`);svg.innerHTML=`<text x="12" y="30" fill="currentColor" opacity=".6">Пока нет рассчитанных ставок</text>`;return}
+  const pts=[{v:100000,ts:items[0].ts,no:0},...items],vals=pts.map(q=>q.v);
+  let lo=Math.min(...vals),hi=Math.max(...vals);
+  const raw=(hi-lo)/4||10000,mag=10**Math.floor(Math.log10(raw)),step=[1,2,2.5,5,10].map(k=>k*mag).find(k=>k>=raw);
+  lo=Math.floor(lo/step)*step;hi=Math.ceil(hi/step)*step;if(hi===lo)hi=lo+step;
+  const x=i=>L+i*(W-L-Rp)/(pts.length-1),y=v=>T+(hi-v)/(hi-lo)*(H-T-B);
+  const day=ts=>new Date((ts+3*3600)*1000).toISOString().slice(5,10).split("-").reverse().join(".");
+  let grid="";for(let v=lo;v<=hi+1e-6;v+=step)grid+=`<line x1="${L}" x2="${W-Rp}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" opacity=".6"/><text x="${L-8}" y="${y(v)+4}" font-size="11" text-anchor="end" fill="var(--muted)">${rub(v)}</text>`;
+  let dates="",lastX=-1e9,lastDay="";
+  pts.forEach((q,i)=>{const dd=day(q.ts);if(i&&dd!==lastDay&&x(i)-lastX>=44){dates+=`<line x1="${x(i)}" x2="${x(i)}" y1="${H-B}" y2="${H-B+5}" stroke="var(--muted)"/><text x="${x(i)}" y="${H-B+18}" font-size="11" text-anchor="middle" fill="var(--muted)">${dd}</text>`;lastX=x(i)}if(i)lastDay=dd});
+  const d=pts.map((q,i)=>(i?"L":"M")+x(i).toFixed(1)+" "+y(q.v).toFixed(1)).join(" ");
+  const dots=pts.slice(1).map((q,i)=>`<circle cx="${x(i+1)}" cy="${y(q.v)}" r="3" fill="var(--accent)"></circle>`).join("");
+  CH.pts=pts.map((q,i)=>({...q,x:x(i),y:y(q.v),prev:i?pts[i-1].v:null}));CH.top=T;CH.bottom=H-B;
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  svg.innerHTML=`${grid}<line x1="${L}" x2="${W-Rp}" y1="${H-B}" y2="${H-B}" stroke="var(--line)"/>
+    <line x1="${L}" x2="${W-Rp}" y1="${y(100000)}" y2="${y(100000)}" stroke="var(--muted)" stroke-dasharray="4 4"/>
+    <path d="${d}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"/>${dots}${dates}
+    <text x="${L+4}" y="${y(100000)-6}" font-size="11" fill="var(--muted)">старт 100 000 ₽</text>
+    <text x="${W-Rp}" y="${y(pts[pts.length-1].v)-8}" font-size="12" font-weight="700" text-anchor="end" fill="var(--ink)">${rub(pts[pts.length-1].v)}</text>
+    <line id="chguide" x1="0" x2="0" y1="${T}" y2="${H-B}" stroke="var(--muted)" stroke-dasharray="3 3" visibility="hidden"/>
+    <circle id="chdot" r="6" fill="var(--accent)" stroke="var(--panel)" stroke-width="2" visibility="hidden"/>`;
+}
+const CH={pts:[]};
+function chartTip(e){
+  const svg=$("#chart"),tip=$("#tip");if(!CH.pts.length||!svg)return;
+  const r=svg.getBoundingClientRect(),vb=svg.viewBox.baseVal,k=vb&&vb.width?vb.width/r.width:1,mx=(e.clientX-r.left)*k;
+  let best=null;for(const q of CH.pts)if(!best||Math.abs(q.x-mx)<Math.abs(best.x-mx))best=q;
+  if(!best)return;
+  const g=$("#chguide"),d=$("#chdot");g.setAttribute("x1",best.x);g.setAttribute("x2",best.x);g.setAttribute("visibility","visible");
+  d.setAttribute("cx",best.x);d.setAttribute("cy",best.y);d.setAttribute("visibility","visible");
+  const when=new Date((best.ts+3*3600)*1000).toISOString().slice(0,16).replace("T"," ").replace(/^(\d+)-(\d+)-(\d+)/,"$3.$2");
+  const diff=best.prev==null?null:best.v-best.prev;
+  tip.innerHTML=best.no?`<small>Ставка №${best.no} · ${when} МСК</small><br><b>${rub(best.v)}</b>${diff!=null?` <span class="${diff>0?"w":diff<0?"l":""}">${diff>0?"+":""}${rub(diff)}</span>`:""}`:`<small>Старт</small><br><b>${rub(best.v)}</b>`;
+  tip.hidden=false;
+  const wrap=tip.parentElement.getBoundingClientRect(),px=best.x/k,py=best.y/k,tw=tip.offsetWidth,th=tip.offsetHeight;
+  let left=px+14;if(left+tw>wrap.width)left=px-tw-14;if(left<0)left=0;
+  let top=py-th-12;if(top<0)top=py+12;
+  tip.style.left=left+"px";tip.style.top=top+"px";
+}
+function chartTipHide(){const t=$("#tip");if(t)t.hidden=true;["chguide","chdot"].forEach(id=>{const el=document.getElementById(id);if(el)el.setAttribute("visibility","hidden")})}
+addEventListener("DOMContentLoaded",()=>{const svg=$("#chart");if(!svg)return;svg.addEventListener("pointermove",chartTip);svg.addEventListener("pointerdown",chartTip);svg.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse")chartTipHide()});
+  document.addEventListener("pointerdown",e=>{if(!e.target.closest||!e.target.closest("#chart"))chartTipHide()})});   /* на телефоне подсказка остаётся до касания в другом месте */
+
+function focusHash(){
+  const id=location.hash.slice(1);let el=document.getElementById(id);
+  if(!el){const seq=id.startsWith("bet-")?(R.find(r=>r.type==="DECISION"&&r.bet_no===+id.slice(4))||{}).seq:+id.slice(1);
+    const d=R.find(r=>r.seq===seq);if(d){view.f="all";document.querySelectorAll("[data-f]").forEach(b=>b.classList.toggle("on",b.dataset.f==="all"));
+      view.page=Math.floor(filtered().indexOf(d.map)/view.pp)+1;render();el=document.getElementById(id)}}
+  if(el){const row=el.closest(".row")||el;row.classList.add("hl");row.scrollIntoView({block:"center"})}
+}
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.f){view.f=b.dataset.f;view.page=1;document.querySelectorAll("[data-f]").forEach(x=>x.classList.toggle("on",x===b));render()}
+  else if(b.dataset.pp){view.pp=+b.dataset.pp;view.page=1;store.set("pp",view.pp);render()}
+  else if(b.dataset.page){view.page=+b.dataset.page;render();$("#maps").scrollIntoView({block:"start"})}
+  else if(b.dataset.check){check(+b.dataset.check)}});
+addEventListener("hashchange",focusHash);
+addEventListener("resize",()=>R.length&&drawChart(R.filter(r=>r.type==="DECISION"&&r.action==="BET"&&M.results[r.bet_no]).map(b=>({v:M.results[b.bet_no].bank_after,ts:b.ts,no:b.bet_no}))));
+load().catch(e=>{$("#maps").innerHTML=`<p class="bad">Не удалось загрузить архив: ${e}</p>`});
+</script>
+</body>
+</html>

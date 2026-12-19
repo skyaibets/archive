@@ -44,7 +44,9 @@ def describe(r: dict, maps: dict) -> str:
     if t == "RECHECK":
         return f"проверка линии через {r['waited_s']} с после ставки №{r['bet_no']}"
     if t == "SETTLE":
-        return f"итог карты: {r['total_kills']} убийств"
+        return f"итог карты: {r['total_kills']} убийств" + (" (дописан позже)" if r.get("recorded_late") else "")
+    if t == "ALIAS":
+        return f"та же карта под вторым номером: {r['same_as']} = {r['map']} (дописано позже)"
     return t
 
 

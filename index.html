@@ -17,6 +17,7 @@ h1{font-size:clamp(24px,5vw,34px);line-height:1.15;margin:0;font-weight:800;text
 h2{font-size:18px;margin:0 0 10px}
 h3{font-size:14px;margin:14px 0 6px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
 .lead{color:var(--muted);max-width:68ch;margin:6px 0 0}
+.note-fix{color:var(--fg,inherit);border-left:3px solid #e0a800;padding:6px 10px;background:rgba(224,168,0,.08);border-radius:4px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:var(--shadow);min-width:0}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
 .tile{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:2px}
@@ -83,6 +84,7 @@ pre{background:var(--panel2);border-radius:10px;padding:10px 12px;overflow-x:aut
     <h1>SKYNET Bets — открытый архив</h1>
     <p class="lead">Здесь все решения бота по каждой карте из канала: и ставки, и пропуски. Каждое решение записывается в момент, когда оно принято, — до конца матча. После этого запись уже нельзя незаметно изменить или удалить, поэтому архиву можно верить: результаты не подгоняются, проигрыши не прячутся.</p>
     <p class="lead">Архив ведётся с 17.11.2026, 21:00 МСК. Ставки №1 и №2 были сделаны раньше и добавлены вручную — они отмечены «добавлено вручную». Все последующие записи добавляются автоматически. Пропуски записываются начиная с запуска архива.</p>
+    <p class="lead note-fix"><b>Исправление от 19.12.2026.</b> Мы нашли ошибку записи итогов. Иногда источники матчей дают одной карте два разных номера: карточка карты записывалась под одним номером, а ставка — под другим. Из-за этого итог ставки не попадал в архив, и ставки №20, №47, №48 и №55 оставались без результата, хотя в Telegram были рассчитаны сразу. Сами ставки были записаны в момент ставки и не менялись. 19.12.2026 мы дописали в конец архива две записи для каждой из этих карт: что это одна и та же карта, и её итог. Обе записи отмечены «дописано 19.12». Ошибка исправлена, новые ставки записываются под номером карточки.</p>
   </header>
 
   <section class="tiles" id="tiles"></section>
@@ -163,14 +165,21 @@ async function load(){
 function index(){
   const maps={},order=[],bySeq={};R.forEach(r=>bySeq[r.seq]=r);
   const posts={},postSeq={},rechecks={},results={};
+  const alias={};  // 19.12: one map under two numbers; ALIAS records tie the bet's number to the map's card
   for(const r of R){
-    if(r.type==="MAP"){maps[r.map]={m:r,dec:[],settle:null,post:null};order.push(r.map)}
+    if(r.type==="MAP"){maps[r.map]={m:r,dec:[],settle:null,post:null,alias:null};order.push(r.map)}
+    if(r.type==="ALIAS"){alias[r.same_as]=r.map}
+  }
+  const key=k=>alias[k]||k;
+  for(const r of R){
+    if(r.type==="ALIAS"&&maps[r.map])maps[r.map].alias=r;
     if(r.type==="POST"){posts[r.of_seq]=r.post_id;postSeq[r.of_seq]=r.seq;const o=bySeq[r.of_seq];if(o&&o.type==="MAP"&&maps[o.map]){maps[o.map].post=r.post_id;maps[o.map].postSeq=r.seq}}
     if(r.type==="RECHECK")rechecks[r.bet_no]=r;
-    if(r.type==="DECISION"&&maps[r.map])maps[r.map].dec.push(r);
-    if(r.type==="SETTLE"&&maps[r.map]){maps[r.map].settle=r;r.bets.forEach(b=>results[b.bet_no]=b)}
+    if(r.type==="DECISION"&&maps[key(r.map)])maps[key(r.map)].dec.push(r);
+    if(r.type==="SETTLE"&&maps[key(r.map)]){maps[key(r.map)].settle=r;r.bets.forEach(b=>results[b.bet_no]=b)}
   }
-  M={maps,order:order.reverse(),posts,postSeq,rechecks,results};
+  Object.values(maps).forEach(x=>x.dec.sort((a,b)=>a.ts-b.ts));
+  M={maps,order:order.reverse(),posts,postSeq,rechecks,results,key};
 }
 
 function tiles(){
@@ -218,11 +227,13 @@ function render(){
   view.page=Math.min(Math.max(1,view.page),pages);
   const part=list.slice((view.page-1)*view.pp,view.page*view.pp);
   $("#maps").innerHTML=part.map(k=>{
-    const {m,dec,settle,post,postSeq}=M.maps[k];
+    const {m,dec,settle,post,postSeq,alias}=M.maps[k];
     const rows=dec.map(d=>rowHtml(d,settle)).join("")||`<div class="row"><div class="what muted" style="grid-column:1/-1">Решений пока нет — первое появится после драфта</div></div>`;
     const res=settle&&settle.total_kills==null?`Итог карты недоступен: ${settle.note||"Valve не опубликовала данные матча"}`:settle?`Итог карты: <b>${settle.total_kills}</b> убийств${settle.opendota_match_id?` · <a href="https://www.opendota.com/matches/${settle.opendota_match_id}" target="_blank" rel="noopener">Проверить в OpenDota</a>`:""}`:"Карта ещё не рассчитана";
+    const late=(alias?`<div class="res muted"><i>Дописано 19.12 (${msk(alias.ts)} МСК): у источника матчей эта карта шла ещё и под номером ${alias.same_as} — ставка записана под ним. См. «Исправление от 19.12.2026» вверху.</i></div>`:"")+
+      (settle&&settle.recorded_late?`<div class="res muted"><i>Итог дописан ${msk(settle.ts)} МСК — см. «Исправление от 19.12.2026» вверху.</i></div>`:"");
     return `<article class="map"><div class="maph"><b>${m.radiant} — ${m.dire}${m.game_no?" · карта "+m.game_no:""}</b>
-      <span class="meta">${m.league} · ${msk(m.ts)} МСК${post?" · "+tg(post,"Пост о карте"):""}${m.backfilled?" · добавлено вручную":""}</span></div>${rows}<div class="res">${res}</div></article>`}).join("")||`<p class="muted">Записей пока нет.</p>`;
+      <span class="meta">${m.league} · ${msk(m.ts)} МСК${post?" · "+tg(post,"Пост о карте"):""}${m.backfilled?" · добавлено вручную":""}</span></div>${rows}<div class="res">${res}</div>${late}</article>`}).join("")||`<p class="muted">Записей пока нет.</p>`;
   pager(pages);
   $("#count").textContent=list.length?`Карты ${(view.page-1)*view.pp+1}–${Math.min(view.page*view.pp,list.length)} из ${list.length}`:"";
   document.querySelectorAll("[data-pp]").forEach(b=>b.classList.toggle("on",+b.dataset.pp===view.pp));
@@ -239,7 +250,7 @@ function pager(pages){
 
 async function check(seq){
   const d=R.find(r=>r.seq===seq),box=$("#check-"+seq);box.hidden=false;
-  const map=M.maps[d.map]||{},settle=map.settle;
+  const map=M.maps[M.key(d.map)]||{},settle=map.settle;
   const pageUrl=`${cfg.page||location.href.split("#")[0].split("?")[0]}d/${seq}.html`;
   box.innerHTML=`<div class="muted">Спрашиваю Интернет-архив${settle&&settle.opendota_match_id?" и OpenDota":""}…</div>`;
   const out=[];let snapAt=null,endAt=null,total=null;
@@ -320,7 +331,7 @@ function focusHash(){
   const id=location.hash.slice(1);let el=document.getElementById(id);
   if(!el){const seq=id.startsWith("bet-")?(R.find(r=>r.type==="DECISION"&&r.bet_no===+id.slice(4))||{}).seq:+id.slice(1);
     const d=R.find(r=>r.seq===seq);if(d){view.f="all";document.querySelectorAll("[data-f]").forEach(b=>b.classList.toggle("on",b.dataset.f==="all"));
-      view.page=Math.floor(filtered().indexOf(d.map)/view.pp)+1;render();el=document.getElementById(id)}}
+      view.page=Math.floor(filtered().indexOf(M.key(d.map))/view.pp)+1;render();el=document.getElementById(id)}}
   if(el){const row=el.closest(".row")||el;row.classList.add("hl");row.scrollIntoView({block:"center"})}
 }
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
