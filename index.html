@@ -255,10 +255,16 @@ async function check(seq){
   box.innerHTML=`<div class="muted">Спрашиваю Интернет-архив${settle&&settle.opendota_match_id?" и OpenDota":""}…</div>`;
   const out=[];let snapAt=null,endAt=null,total=null;
   const waUrl=`https://archive.org/wayback/available?url=${encodeURIComponent(pageUrl)}&timestamp=19700101`;
-  try{const j=await fetch(waUrl).then(r=>r.json()),c=j.archived_snapshots&&j.archived_snapshots.closest;
+  // archive.org's lookup service learns of new snapshots only hours later, so a fresh one comes from the address
+  // archive.org gave back when it saved the page: the link opens the snapshot on archive.org itself, with its time
+  if(!snaps[d.seq])snaps=await fetch("snapshots.json",{cache:"no-store"}).then(r=>r.json()).catch(()=>snaps);
+  const own=snaps[d.seq];
+  if(own){snapAt=snapTime(own);
+    out.push(`<div class="step">📸 <b>Интернет-архив:</b> снимок этой записи сделан ${msk(snapAt)} МСК — время ставит сам archive.org, оно же стоит в адресе снимка. <a href="${own.url.replace("http://","https://")}" target="_blank" rel="noopener">Открыть снимок</a></div>`)}
+  else try{const j=await fetch(waUrl).then(r=>r.json()),c=j.archived_snapshots&&j.archived_snapshots.closest;
     if(c&&c.available){snapAt=snapTime({at:c.timestamp});
       out.push(`<div class="step">📸 <b>Интернет-архив:</b> снимок этой записи сделан ${msk(snapAt)} МСК. <a href="${c.url.replace("http://","https://")}" target="_blank" rel="noopener">Открыть снимок</a><span class="src">Запрос: ${waUrl}</span></div>`)}
-    else out.push(`<div class="step warn">📸 Интернет-архив пока не нашёл снимок этой записи — он появляется через несколько минут после решения.<span class="src">Запрос: ${waUrl}</span></div>`)}
+    else out.push(`<div class="step warn">📸 Снимок в Интернет-архиве ещё сохраняется — обычно это 1–3 минуты после решения. Обновите страницу чуть позже.<span class="src">Запрос: ${waUrl}</span></div>`)}
   catch(e){out.push(`<div class="step warn">Интернет-архив сейчас не ответил, попробуйте чуть позже.</div>`)}
   if(settle&&settle.opendota_match_id){
     const odUrl=`https://api.opendota.com/api/matches/${settle.opendota_match_id}`;
