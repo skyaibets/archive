@@ -81,7 +81,7 @@ bet_no,time_msk,match,map,moment,selection,odds,stake,result,profit,bank_after,t
 80,26.12.2026 19:58,Zero Tenacity — Team Spirit Academy,3,после драфта,Меньше 59.5,2.1,5000,выигрыш,5500,269800,54,https://www.opendota.com/matches/9170730423,1354,8fb5f7db6045270439b9faedb21d1e8ff8dd6ade4726eafed75b80a55c39a7e2
 81,26.12.2026 20:11,Zero Tenacity — Team Spirit Academy,3,10-я минута,Меньше 52.5,2.05,5000,проигрыш,-5000,264800,54,https://www.opendota.com/matches/9170730423,1355,00d73ffb5d6499d1f4a2dd227250ac1d5f750e6ab39aab071dcd34d7e078dd0e
 82,26.12.2026 22:09,ggsel — MODUS,2,15-я минута,Больше 43.5,2,5000,выигрыш,5000,264300,52,https://www.opendota.com/matches/9171011710,1360,38d8f80f6e376482af958e8a207ae8938fcd37c254f85abeb9292521c723b951
-83,28.12.2026 12:29,Legends Gaming — ggsel,1,10-я минута,Меньше 59.5,2.15,5000,,,,,,1385,2b2f6a6aac250296935827d09d7ce9fdfc563cee16558ad37e16869f9efab45f
-84,28.12.2026 16:16,Monaspa — MODUS,2,10-я минута,Меньше 60.5,1.85,5000,,,,,,1391,109adff3a567597dfdc6d624347381d86b646cead01a12db641255feb3471bee
-85,28.12.2026 21:56,Natus Vincere — Pipsqueak + 4,3,15-я минута,Больше 70.5,1.95,5000,,,,,,1399,e487211a72cd6e05adae25201662d101f22306a126532e32c08944d233a018ba
+83,28.12.2026 12:29,Legends Gaming — ggsel,1,10-я минута,Меньше 59.5,2.15,5000,проигрыш,-5000,259800,73,https://www.opendota.com/matches/9174905763,1385,2b2f6a6aac250296935827d09d7ce9fdfc563cee16558ad37e16869f9efab45f
+84,28.12.2026 16:16,Monaspa — MODUS,2,10-я минута,Меньше 60.5,1.85,5000,выигрыш,4250,264050,56,https://www.opendota.com/matches/9175301497,1391,109adff3a567597dfdc6d624347381d86b646cead01a12db641255feb3471bee
+85,28.12.2026 21:56,Natus Vincere — Pipsqueak + 4,3,15-я минута,Больше 70.5,1.95,5000,выигрыш,4750,268800,105,https://www.opendota.com/matches/9176088946,1399,e487211a72cd6e05adae25201662d101f22306a126532e32c08944d233a018ba
 86,28.12.2026 22:34,Zero Tenacity — Yellow Submarine,2,15-я минута,Больше 41.5,1.85,5000,,,,,,1401,5551439653414d1e4ea6fe2bafde27f610577b486fdd940142f5fdbbd2f89b38
